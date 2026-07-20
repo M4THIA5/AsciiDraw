@@ -1,0 +1,7 @@
+canvas 12 6
+setchar x
+line 11 1 11 4
+setchar #
+rect 2 1 6 4
+fill 3 2 o
+render

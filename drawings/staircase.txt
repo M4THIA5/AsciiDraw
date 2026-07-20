@@ -1,0 +1,10 @@
+canvas 12 8
+line 0 7 2 7
+line 2 5 2 7
+line 2 5 4 5
+line 4 3 4 5
+line 4 3 6 3
+line 6 1 6 3
+line 6 1 8 1
+line 8 1 11 1
+render
