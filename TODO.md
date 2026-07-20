@@ -24,10 +24,10 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 2. Parser (`parser/CommandParser.scala`) — `String → Either[DrawError, Command]`
 
-- [ ] Découpage manuel `split` + pattern matching, **sans regex** (ADR-0006).
-- [ ] Une branche par commande ; conversion des arguments numériques ; contrôle du nombre d'arguments.
-- [ ] Entrée inconnue → `UnknownCommand` ; mauvais compte/format → `InvalidArgCount` / `ParseError`.
-- [ ] **Tests** `CommandParserSuite` : chaque commande bien formée → bon `Command` ; malformées → bon `DrawError` (DAT §9).
+- [x] Découpage manuel `split` + pattern matching, **sans regex** (ADR-0006).
+- [x] Une branche par commande ; conversion des arguments numériques ; contrôle du nombre d'arguments.
+- [x] Entrée inconnue → `UnknownCommand` ; mauvais compte/format → `InvalidArgCount` / `ParseError`.
+- [x] **Tests** `CommandParserSuite` : chaque commande bien formée → bon `Command` ; malformées → bon `DrawError` (DAT §9).
 
 ## 3. Interpréteur (`interpreter/Interpreter.scala`) — `(AppState, Command) → Either[DrawError, AppState]`
 
