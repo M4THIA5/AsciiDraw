@@ -10,17 +10,17 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 0. Préparation du squelette
 
-- [ ] Créer l'arborescence de packages cible sous `src/main/scala/fr/esgi/al/funprog/` (`model/`, `parser/`, `interpreter/`, `render/`, `io/`) — cf. DAT §10.
-- [ ] Déplacer / recréer `Main.scala` dans le nouveau package (garder la classe `fr.esgi.al.funprog.Main` imposée par `build.sbt`).
-- [ ] Créer l'arborescence miroir des tests sous `src/test/scala/fr/esgi/al/funprog/`.
-- [ ] Vérifier `sbt compile` + `sbt test` sur le squelette vide.
+- [x] Créer l'arborescence de packages cible sous `src/main/scala/fr/esgi/al/funprog/` (`model/`, `parser/`, `interpreter/`, `render/`, `io/`) — cf. DAT §10.
+- [x] Déplacer / recréer `Main.scala` dans le nouveau package (garder la classe `fr.esgi.al.funprog.Main` imposée par `build.sbt`).
+- [x] Créer l'arborescence miroir des tests sous `src/test/scala/fr/esgi/al/funprog/`.
+- [x] Vérifier `sbt compile` + `sbt test` sur le squelette vide.
 
 ## 1. Modèle (`model/`) — types algébriques immuables
 
-- [ ] `Command.scala` — ADT `sealed trait Command` : `Canvas`, `Point`, `Line`, `Rect`, `Fill`, `Clear`, `SetChar`, `Render`, `Quit` (DAT §5.1, ADR-0003).
-- [ ] `Canvas.scala` — `case class Canvas(width, height, cells: Vector[Vector[Char]])`, convention `cells(y)(x)` (DAT §5.2, ADR-0004).
-- [ ] `AppState.scala` — `case class AppState(canvas: Option[Canvas], penChar: Char)`.
-- [ ] `DrawError.scala` — hiérarchie `sealed trait DrawError` avec `message` : `NoCanvas`, `UnknownCommand`, `InvalidArgCount`, `OutOfBounds`, `InvalidDimensions`, `ParseError` (DAT §5.3, ADR-0005).
+- [x] `Command.scala` — ADT `sealed trait Command` : `Canvas`, `Point`, `Line`, `Rect`, `Fill`, `Clear`, `SetChar`, `Render`, `Quit` (DAT §5.1, ADR-0003).
+- [x] `Canvas.scala` — `case class Canvas(width, height, cells: Vector[Vector[Char]])`, convention `cells(y)(x)` (DAT §5.2, ADR-0004).
+- [x] `AppState.scala` — `case class AppState(canvas: Option[Canvas], penChar: Char)`.
+- [x] `DrawError.scala` — hiérarchie `sealed trait DrawError` avec `message` : `NoCanvas`, `UnknownCommand`, `InvalidArgCount`, `OutOfBounds`, `InvalidDimensions`, `ParseError` (DAT §5.3, ADR-0005).
 
 ## 2. Parser (`parser/CommandParser.scala`) — `String → Either[DrawError, Command]`
 
