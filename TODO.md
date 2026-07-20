@@ -49,10 +49,10 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 5. Coquille I/O (`io/`) — effets aux frontières
 
-- [ ] `InputSource.scala` : source stdin **ou** fichier via better-files (ADR-0008).
-- [ ] `Repl.scala` : boucle de lecture **récursive terminale** (pas de `while`), pliage d'état ligne par ligne (ADR-0007, DAT §7).
-- [ ] Enchaînement `parse → interpret → AppState'` ; `render` imprime ; erreur d'une ligne affichée sans casser la session (état conservé).
-- [ ] Terminaison sur `quit`/`exit`/EOF.
+- [x] `InputSource.scala` : source stdin **ou** fichier via better-files (ADR-0008).
+- [x] `Repl.scala` : boucle de lecture **récursive terminale** (pas de `while`), pliage d'état ligne par ligne (ADR-0007, DAT §7).
+- [x] Enchaînement `parse → interpret → AppState'` ; `render` imprime ; erreur d'une ligne affichée sans casser la session (état conservé).
+- [x] Terminaison sur `quit`/`exit`/EOF.
 
 ## 6. Point d'entrée (`Main.scala`)
 

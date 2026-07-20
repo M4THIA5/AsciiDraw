@@ -6,3 +6,7 @@ package fr.esgi.al.funprog.model
  * §5.2).
  */
 final case class AppState(canvas: Option[Canvas], penChar: Char)
+
+object AppState:
+  /** État de départ : aucun canevas, crayon `#` par défaut (DAT §6). */
+  val initial: AppState = AppState(None, '#')
