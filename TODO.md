@@ -44,8 +44,8 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 4. Renderer (`render/Renderer.scala`) — `Canvas → String`
 
-- [ ] Projection `Vector[Vector[Char]]` → chaîne (lignes jointes par `\n`).
-- [ ] **Tests** `RendererSuite` : grille vide, tracés simples, exemple avancé de l'énoncé (DAT §9).
+- [x] Projection `Vector[Vector[Char]]` → chaîne (lignes jointes par `\n`).
+- [x] **Tests** `RendererSuite` : grille vide, tracés simples, exemple avancé de l'énoncé (DAT §9).
 
 ## 5. Coquille I/O (`io/`) — effets aux frontières
 
