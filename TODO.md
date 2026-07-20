@@ -56,12 +56,12 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 6. Point d'entrée (`Main.scala`)
 
-- [ ] Sélection de la source (args → fichier, sinon stdin interactif).
-- [ ] Erreur fatale (fichier introuvable) : message + `sys.exit` à la frontière — jamais de `throw` (DAT §8).
+- [x] Sélection de la source (args → fichier, sinon stdin interactif).
+- [x] Erreur fatale (fichier introuvable) : message + `sys.exit` à la frontière — jamais de `throw` (DAT §8).
 
 ## 7. Intégration & finition
 
-- [ ] **Test bout-en-bout** `EndToEndSuite` : liste de commandes → sortie ASCII attendue ; non-régression exemple avancé énoncé (DAT §9).
-- [ ] Vérifier les cas minimaux exigés (table DAT §9).
-- [ ] Passe finale : `sbt compile` (0 warning) + `sbt test` (tout vert).
-- [ ] Relire les interdits (DAT §2.1) : `return`, `while`, `null`, regex, `var`, mutable, `throw`, `if`/`match` non exhaustifs.
+- [x] **Test bout-en-bout** `EndToEndSuite` : liste de commandes → sortie ASCII attendue ; non-régression exemple avancé énoncé (DAT §9).
+- [x] Vérifier les cas minimaux exigés (table DAT §9).
+- [x] Passe finale : `sbt compile` (0 warning) + `sbt test` (tout vert).
+- [x] Relire les interdits (DAT §2.1) : `return`, `while`, `null`, regex, `var`, mutable, `throw`, `if`/`match` non exhaustifs.
