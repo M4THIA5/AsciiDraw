@@ -1,119 +1,154 @@
-# Projet AL
+# AsciiDraw
+
+Interpréteur d'un petit langage de dessin ASCII, en **Scala 3**. Le programme lit
+une suite de commandes textuelles (`canvas`, `point`, `line`, `rect`, `fill`,
+`clear`, `setchar`, `render`, `quit`), construit un état de dessin **immuable**,
+et affiche une grille ASCII dans le terminal.
+
+Projet de validation du cours de programmation fonctionnelle (ESGI, 4e année).
+Le cahier des charges complet est dans [`énoncé (markdown).md`](./énoncé%20(markdown).md).
+
+```txt
+canvas 20 8
+line 1 1 10 1
+rect 5 2 6 3
+point 2 3
+render
+```
+
+produit :
+
+```txt
+....................
+.##########.........
+.....######.........
+..#..#....#.........
+.....######.........
+....................
+....................
+....................
+```
 
 ## Pré-requis
 
-Il est indispensable d'avoir installé en local:
+- le compilateur **Scala 3** (version dans [`build.sbt`](./build.sbt) : `3.8.4`) ;
+- **`sbt`**, le build tool Scala — [installation](https://www.scala-sbt.org/download.html).
+  Installer `sbt` installe aussi le compilateur.
 
-- le compilateur Scala, [ici](https://scala-lang.org/download/) (voir version dans `build.sbt`)
+## Lancer le programme
 
-- le gestionnaire de build `sbt`, [voir ici](https://www.scala-sbt.org/download.html). En installant `sbt`, le compilateur sera installé aussi.
+Depuis l'invite `sbt` interactive (le JVM reste chaud, plus rapide) ou en
+préfixant chaque commande par `sbt` depuis le shell.
+
+**Mode interactif** — les commandes sont lues sur l'entrée standard :
+
+```sh
+sbt run
+```
+
+```txt
+canvas 10 5
+point 1 1
+render
+..........
+.#........
+..........
+..........
+..........
+quit
+```
+
+**Mode script** — un fichier de commandes passé en argument :
+
+```sh
+sbt "run drawings/house.txt"
+```
+
+ou redirigé sur l'entrée standard :
+
+```sh
+sbt run < drawings/house.txt
+```
+
+Des scripts d'exemple prêts à l'emploi sont dans [`drawings/`](./drawings/)
+(maison, smiley, escalier, boîtes imbriquées…) — voir
+[`drawings/README.md`](./drawings/README.md) pour le catalogue et les rendus.
+
+## Langage de commandes
+
+Une commande par ligne, arguments séparés par des espaces. Les coordonnées sont
+**0-based**, origine **en haut à gauche** : `x` = colonne (horizontal),
+`y` = ligne (vertical).
+
+| Commande | Effet |
+|---|---|
+| `canvas w h` | crée une grille `w`×`h` remplie de `.` (dimensions ≤ 0 → erreur) |
+| `point x y` | pose le crayon en `(x, y)` |
+| `line x1 y1 x2 y2` | trace une ligne **horizontale ou verticale** |
+| `rect x y w h` | trace le **contour** d'un rectangle (colonnes `x..x+w-1`, lignes `y..y+h-1`) |
+| `fill x y c` | remplissage 4-connexe (*flood fill*) à partir de `(x, y)` avec `c` |
+| `setchar c` | change le caractère de crayon courant (défaut `#`) |
+| `clear` | vide la grille (dimensions conservées) |
+| `render` | affiche la grille courante |
+| `quit` / `exit` | termine (EOF termine aussi) |
+
+Case vide = `.`. Une ligne inconnue, un mauvais nombre d'arguments ou des
+coordonnées hors canevas produisent un message d'erreur **sans interrompre la
+session** : l'état précédent est conservé et la lecture continue.
+
+## Architecture
+
+Architecture **cœur fonctionnel / coquille impérative** : toute la logique métier
+est pure et déterministe, les entrées/sorties sont poussées aux frontières.
+
+```txt
+ligne ─► parse ─► interpret ─► AppState' ─► render (si demandé) ─► stdout
+           │          │
+           └─ Either ─┴─ DrawError ─► message (état inchangé)
+```
+
+| Package | Rôle | Pur ? |
+|---|---|:---:|
+| `model` | types algébriques : `Command`, `Canvas`, `AppState`, `DrawError` | ✅ |
+| `parser` | `String → Either[DrawError, Command]` | ✅ |
+| `interpreter` | `(AppState, Command) → Either[DrawError, AppState]` | ✅ |
+| `render` | `Canvas → String` | ✅ |
+| `io` | sources d'entrée (stdin/fichier), boucle de lecture, affichage | ❌ |
+
+La conception détaillée est dans [`docs/DAT.md`](./docs/DAT.md) (composants,
+modèle de données, convention de coordonnées, flux d'exécution) ; chaque décision
+structurante est justifiée dans une [ADR](./docs/adr/0000-index.md).
+
+## Tests
+
+Framework **MUnit**. Le cœur étant pur, il se teste sans I/O.
+
+```sh
+sbt test                        # toute la suite
+sbt "testOnly *EndToEndSuite"   # une suite
+```
+
+## Contraintes de qualité
+
+Le [`build.sbt`](./build.sbt) durcit la compilation : `-Werror` (tout warning est
+une erreur), `-Yexplicit-nulls`, **WartRemover `Warts.all` en erreurs**, et
+scalafmt à la compilation. Le code source proscrit `return`, `while`, `null`,
+les regex, `var` et les collections mutables, `throw` (les échecs sont des
+valeurs `Either`, `exit` réservé à la frontière), et tout `if`/`match` non
+exhaustif. Détails et justifications dans [`docs/DAT.md`](./docs/DAT.md) §2.
 
 ## Structure du projet
 
-Ceci est le projet de validation du cours d'initiation à la programmation fonctionnelle. Le code source doit être écrit dans le répertoire `./src/main/scala`. Vous pourrez créer autant de package que vous voulez.
-Les tests unitaires doivent être écrit dans le répertoire `./src/test/scala`. Pour écrire des tests unitaires, veuillez vous reporter à la section [Tests Unitaires](#tests-unitaires).
+```txt
+src/main/scala/fr/esgi/al/funprog/
+├── Main.scala            # point d'entrée : choix de la source, exit fatal
+├── model/                # Command, Canvas, AppState, DrawError
+├── parser/               # CommandParser
+├── interpreter/          # Interpreter (dont flood fill)
+├── render/               # Renderer
+└── io/                   # InputSource, Repl (boucle récursive terminale)
 
-## Guide de survie avec sbt
-
-Ce projet est un application Scala standalone. Il est géré par `sbt`, le build tool Scala. Sa documentation est disponible [ici](https://www.scala-sbt.org/1.x/docs/).
-
-Nous allons lister ici une liste de commandes utiles avec `sbt`:
-
-- `sbt`: cette commande lance un invite de commande interactif
-
-- `run` (ou `sbt run` hors de l'invite de commande): lance le `Main` du projet `sbt`
-
-- `compile` (ou `sbt compile` hors de l'invite de commande): lance la compilation de l'ensemble du projet `sbt` (compile toutes les classes)
-
-- `console` (`sbt console` hors de l'invite de commande): lance un REPL interactif Scala. Les dépendances du projet `sbt` seront disponibles et pourront être importés.
-
-## Manipulation de fichiers
-
-Nous allons voir ici quelques commandes pour vous aider avec la manipulation de fichiers en `Scala`. 
-
-Pour lire un fichier nous pouvons le faire comme suit (en utilisant la lib [better-files](https://github.com/pathikrit/better-files)):
-
-```scala
-import better.files._
-
-val f = File("/User/johndoe/Documents") // using constructor
-
-// on va récupérer toutes les lignes du fichier
-f.lines.toList
-
-// si on veut récupérer tout le contenu du fichier en String
-f.contentAsString
+src/test/scala/fr/esgi/al/funprog/   # suites MUnit miroir + EndToEndSuite
+docs/                                # DAT + ADR
+drawings/                            # scripts de dessin d'exemple
 ```
-
-Pour écrire dans un fichier, nous pouvons le faire ainsi:
-
-```scala
-import better.files._
-
-val f = File("/User/johndoe/Documents") // using constructor
-
-// pour ajouter du contenu dans un fichier ligne par ligne
-f.createIfNotExists()
-  .appendLine() // on rajoute une ligne vide
-  .appendLines("My name is", "Inigo Montoya") // on ajoute 2 nouvelles lignes
-
-// pour écraser le contenu du fichier
-f.createIfNotExists().overwrite("hello")
-```
-
-## Tests unitaires
-
-Il est possible de lancer tous les tests du projet avec la commande: `sbt test` (ou `test` si on est dans l'invite de commande `sbt`).
-
-Pour créer une classe de test, il suffit de créer une classe étendant `munit.FunSuite`:
-
-```scala
-package example
-
-class MyTests extends munit.FunSuite {
-  ???
-}
-```
-
-Les tests devant être lancés doivent être placés dans le corps de la classe. Pour créer un test, il suffit d'appeler `test` en lui passant un nom de test et le code de test à effectuer comme ceci:
-
-```scala
-package example
-
-class MyTests extends munit.FunSuite {
-
-  // On rajoute un cas de test
-  test("sum of two integers") {
-    val obtained = 2 + 2
-    val expected = 4
-    assertEquals(obtained, expected)
-  }
-
-  test("all even numbers") {
-    val input: List[Int] = List(1, 2, 3, 4)
-    val obtainedResults: List[Int] = input.map(_ * 2)
-    // check that obtained values are all even numbers
-    assert(obtainedResults.forall(x => x % 2 == 0))
-  }
-
-}
-```
-
-`MUnit` propose plusieurs méthodes d'assertions disponibles dans sa [documentation](https://scalameta.org/munit/docs/assertions.html): `assertNotEquals`, `assertNoDiff`, `fail`, and `compileErrors`.
-
-Le test sera lancé dès lorsqu'on lancera la commande `test`:
-
-```scala
-sbt:funprog-AL> test
-example.StringSuite:
-  + CHaine vide est vide 0.004s
-  + Chaine  0.0s
-example.HelloSuite:
-  + The Hello object should say hello 0.004s
-  + Hello size is equals to 5 0.0s
-  +  "Hello"(6) should throw a "java.lang.StringIndexOutOfBoundsException"  0.0s
-[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
-[success] Total time: 1 s, completed 11 avr. 2024 à 22:39:37
-```
-
-Une classe de test d'exemple vous est fourni dans `./src/test/example/HelloSuite.scala`.
