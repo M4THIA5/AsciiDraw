@@ -31,16 +31,16 @@ Rappel : itérer par **petites compilations** (`-Werror`, WartRemover, scalafmt)
 
 ## 3. Interpréteur (`interpreter/Interpreter.scala`) — `(AppState, Command) → Either[DrawError, AppState]`
 
-- [ ] `Canvas w h` : crée la grille remplie de `.` ; `w`/`h` ≤ 0 → `InvalidDimensions`.
-- [ ] Dessin avant `canvas` → `NoCanvas`.
-- [ ] `Point` : pose `penChar` en `(x,y)` ; hors bornes → `OutOfBounds`.
-- [ ] `Line` : horizontale / verticale (cf. cas énoncé) — tracé par `updated`.
-- [ ] `Rect x y w h` : contour seul (colonnes `x..x+w-1`, lignes `y..y+h-1`).
-- [ ] `Fill x y char` : flood fill récursif 4-connexe sur la zone de même caractère.
-- [ ] `SetChar c` : met à jour `penChar`.
-- [ ] `Clear` : réinitialise la grille vide (dimensions conservées).
-- [ ] `Render` / `Quit` : n'altèrent pas la grille (gérés par la coquille).
-- [ ] **Tests** `InterpreterSuite` : effet de chaque commande ; erreurs sémantiques ; flood fill (DAT §9).
+- [x] `Canvas w h` : crée la grille remplie de `.` ; `w`/`h` ≤ 0 → `InvalidDimensions`.
+- [x] Dessin avant `canvas` → `NoCanvas`.
+- [x] `Point` : pose `penChar` en `(x,y)` ; hors bornes → `OutOfBounds`.
+- [x] `Line` : horizontale / verticale (cf. cas énoncé) — tracé par reconstruction (Wart `Seq.updated` banni).
+- [x] `Rect x y w h` : contour seul (colonnes `x..x+w-1`, lignes `y..y+h-1`).
+- [x] `Fill x y char` : flood fill récursif terminal 4-connexe sur la zone de même caractère.
+- [x] `SetChar c` : met à jour `penChar`.
+- [x] `Clear` : réinitialise la grille vide (dimensions conservées).
+- [x] `Render` / `Quit` : n'altèrent pas la grille (gérés par la coquille).
+- [x] **Tests** `InterpreterSuite` : effet de chaque commande ; erreurs sémantiques ; flood fill (DAT §9).
 
 ## 4. Renderer (`render/Renderer.scala`) — `Canvas → String`
 
